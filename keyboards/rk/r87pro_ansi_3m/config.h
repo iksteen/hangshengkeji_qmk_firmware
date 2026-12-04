@@ -62,6 +62,7 @@
 /* Encoder */
 #define ENCODER_MAP_KEY_DELAY               1
 #define ENCODER_RESOLUTION                  4
+#define ENCODER_DIRECTION_FLIP
 
 /* SPI */
 #define SPI_DRIVER                          SPIDQ

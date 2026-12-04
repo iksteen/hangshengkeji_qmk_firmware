@@ -916,23 +916,15 @@ void rgb_matrix_hs_bat(void) {
 void bat_indicators(void) {
     static uint32_t battery_process_time = 0;
     static bool flashing_blue_flag       = false; 
-    static bool flashing_green_flag      = false; 
     static uint32_t full_cnt             = 0; 
 
-    if (charging_state && (bat_full_flag)) { 
-        flashing_blue_flag = false;
-        if (!flashing_green_flag) {
-            if(timer_elapsed32(full_cnt) < 1500){
-                for (uint8_t i = 116; i < 121; i++) {
-                    rgb_matrix_hs_indicator_set(i, (RGB){0xFF, 0x00, 0x00}, 250, 1);
-                }
-            } else {
-                flashing_green_flag = true;
-            }
-        }
+    if (charging_state && (bat_full_flag)) {
+        // Battery full while on USB: stay dark. The stock firmware flashed the
+        // green indicator here, and it kept re-triggering whenever the charger
+        // status pins glitched, so the light blinked on and off.
+        flashing_blue_flag  = false;
         battery_process_time = 0;
     } else if (charging_state) { 
-        flashing_green_flag = false;
         if (!flashing_blue_flag) {
             if(timer_elapsed32(full_cnt) < 1500){
                 for (uint8_t i = 116; i < 121; i++) {
@@ -946,7 +938,6 @@ void bat_indicators(void) {
         battery_process_time = 0;
     } else if (*md_getp_bat() <= BATTERY_CAPACITY_LOW) { 
         flashing_blue_flag  = false;
-        flashing_green_flag = false;
         full_cnt = timer_read32();
 
         if (confinfo.use1_flag) {
@@ -969,7 +960,6 @@ void bat_indicators(void) {
     } else {
         battery_process_time = 0;
         flashing_blue_flag   = false;
-        flashing_green_flag  = false;
         full_cnt = timer_read32();                                                  
     }
 }
